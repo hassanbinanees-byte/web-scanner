@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare Products — WebScaner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-authenticated="{{ 'true' if is_logged_in else 'false' }}">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 3L5 9.5V22.5L16 29L27 22.5V9.5L16 3Z" stroke="#c9a84c" stroke-width="1.5" fill="rgba(201,168,76,.08)"/>
+            <path d="M16 3L16 29M5 9.5L27 22.5M27 9.5L5 22.5" stroke="#c9a84c" stroke-width="1" opacity="0.4"/>
+            <circle cx="16" cy="16" r="3" fill="#c9a84c" opacity="0.9"/>
+          </svg>
+        </div>
+        <a href="/" class="brand-name">WebScaner</a>
+      </div>
+      <nav class="header-nav">
+        <a href="/">Home</a>
+        {% if is_logged_in %}
+        <a href="/wishlist">Wishlist</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">Sign out</a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="header-login-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Login
+        </a>
+        {% endif %}
+        <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle dark/light mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="feature-main">
+    <div class="feature-hero">
+      <h1 class="feature-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Compare Products
+      </h1>
+      <p class="feature-subtitle">Select products from the results page to compare side by side</p>
+    </div>
+
+    <div class="compare-container" id="compare-container">
+      <!-- Filled by JS from localStorage -->
+    </div>
+
+    <div class="compare-empty" id="compare-empty">
+      <div class="state-card" style="display:block;">
+        <div class="state-icon state-icon-empty">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </div>
+        <h2 class="state-title">No products to compare</h2>
+        <p class="state-sub">Use the compare button on product cards in the results page to add items here.</p>
+        <a href="/" class="btn-state">Start Scanning</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-name">WebScaner</span></div>
+    </div>
+  </footer>
+
+  <script>
+  (function(){const s=localStorage.getItem("theme");if(s==="dark")document.documentElement.setAttribute("data-theme","dark")})();
+  document.addEventListener("DOMContentLoaded",()=>{
+    const tb=document.getElementById("theme-toggle-btn");
+    if(tb)tb.addEventListener("click",()=>{
+      const d=document.documentElement.getAttribute("data-theme")==="dark";
+      if(d){document.documentElement.removeAttribute("data-theme");localStorage.setItem("theme","light")}
+      else{document.documentElement.setAttribute("data-theme","dark");localStorage.setItem("theme","dark")}
+    });
+
+    const items = JSON.parse(localStorage.getItem("webscaner_compare") || "[]");
+    const container = document.getElementById("compare-container");
+    const empty = document.getElementById("compare-empty");
+
+    if (!items.length) {
+      container.style.display = "none";
+      empty.style.display = "block";
+      return;
+    }
+
+    empty.style.display = "none";
+    container.style.display = "block";
+
+    // Build comparison table
+    const prices = items.map(i => i.price ? Number(i.price) : null).filter(Boolean);
+    const lowestPrice = prices.length ? Math.min(...prices) : null;
+
+    container.innerHTML = `
+      <div class="compare-grid" style="grid-template-columns: repeat(${Math.min(items.length, 3)}, 1fr);">
+        ${items.map(item => {
+          const isBest = lowestPrice && Number(item.price) === lowestPrice;
+          return `
+          <div class="compare-col ${isBest ? 'compare-best-col' : ''}">
+            ${isBest ? '<span class="compare-best-tag">Best Price</span>' : ''}
+            <div class="compare-img">
+              ${item.image_url
+                ? `<img src="${item.image_url}" alt="${(item.product_name||'').replace(/"/g,'&quot;')}" />`
+                : `<div class="compare-img-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-light)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>`
+              }
+            </div>
+            <h3 class="compare-name">${item.product_name || 'Unknown'}</h3>
+            <div class="compare-price">${item.price ? 'PKR ' + Number(item.price).toLocaleString() : 'N/A'}</div>
+            <div class="compare-detail"><span class="compare-label">Brand</span><span>${item.brand || item.website_source || '-'}</span></div>
+            <div class="compare-detail"><span class="compare-label">Colour</span><span>${item.colour || '-'}</span></div>
+            <div class="compare-detail"><span class="compare-label">Fabric</span><span>${item.fabric || '-'}</span></div>
+            <div class="compare-actions-col">
+              <a href="${item.product_url}" target="_blank" rel="noopener" class="btn-view" style="width:100%;justify-content:center;">Visit Store</a>
+              <button class="btn-compare-remove" data-url="${item.product_url}" style="width:100%;justify-content:center;">Remove</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn-outfit-clear" id="compare-clear-all">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Clear All
+        </button>
+      </div>`;
+
+    // Remove individual
+    container.addEventListener("click", e => {
+      const btn = e.target.closest(".btn-compare-remove");
+      if (btn) {
+        const url = btn.dataset.url;
+        const updated = items.filter(i => i.product_url !== url);
+        localStorage.setItem("webscaner_compare", JSON.stringify(updated));
+        location.reload();
+      }
+    });
+
+    // Clear all
+    document.getElementById("compare-clear-all")?.addEventListener("click", () => {
+      localStorage.removeItem("webscaner_compare");
+      location.reload();
+    });
+  });
+  </script>
+</body>
+</html>

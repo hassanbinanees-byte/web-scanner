@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q/A Workshop — WebScaner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/qa.css') }}" />
+</head>
+<body data-authenticated="{{ 'true' if is_logged_in else 'false' }}">
+
+  <!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 3L5 9.5V22.5L16 29L27 22.5V9.5L16 3Z" stroke="#c9a84c" stroke-width="1.5" fill="rgba(201,168,76,.08)"/>
+            <path d="M16 3L16 29M5 9.5L27 22.5M27 9.5L5 22.5" stroke="#c9a84c" stroke-width="1" opacity="0.4"/>
+            <circle cx="16" cy="16" r="3" fill="#c9a84c" opacity="0.9"/>
+          </svg>
+        </div>
+        <a href="/" class="brand-name">WebScaner</a>
+      </div>
+      <nav class="header-nav">
+        <a href="/">Home</a>
+        <a href="/qa" class="nav-active">Q/A Workshop</a>
+        {% if is_logged_in %}
+        <span class="user-greeting">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          {{ current_user.name }}
+        </span>
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">Sign out</a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="header-login-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Login
+        </a>
+        {% endif %}
+        <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── MAIN ───────────────────────────────────────────────────────────── -->
+  <main class="qa-main">
+
+    <div class="qa-hero">
+      <h1 class="qa-title" style="font-family:'Dancing Script',cursive;">Q/A Workshop</h1>
+      <p class="qa-subtitle">Select a brand and ask anything about it</p>
+    </div>
+
+    <!-- ── Brand selector ────────────────────────────────────────────────── -->
+    <div class="qa-brand-grid" id="qa-brand-grid">
+      {% for b in brands %}
+      <button type="button" class="qa-brand-card" data-brand="{{ b.name }}">
+        <span class="qa-brand-wordmark">{{ b.name }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="qa-selected-label" id="qa-selected-label">
+      <span class="qa-dot"></span>
+      <span id="qa-brand-display">No brand selected</span>
+    </div>
+
+    <!-- ── Chat area ─────────────────────────────────────────────────────── -->
+    <div class="qa-chat-wrap" id="qa-chat-wrap">
+      <div class="qa-messages" id="qa-messages">
+        <div class="qa-msg qa-msg-system">
+          Select a brand above, then type your question below.
+        </div>
+      </div>
+
+      <form class="qa-input-bar" id="qa-form">
+        <input type="text" id="qa-input" class="qa-input" placeholder="Ask a question..." autocomplete="off" disabled />
+        <button type="submit" class="qa-send-btn" id="qa-send-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">WebScaner</span>
+        <p>Aggregating Pakistan's finest fashion, footwear &amp; toy brands in one place.</p>
+      </div>
+      <div class="footer-links">
+        <span class="footer-label">Powered by AI</span>
+        <span class="footer-dot">&middot;</span>
+        <span class="footer-label">Free to use</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/qa.js') }}"></script>
+</body>
+</html>

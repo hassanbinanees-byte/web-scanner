@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  body { margin:0; padding:0; background:#f5f1ec; font-family: Georgia, 'Times New Roman', serif; }
+  table { border-collapse: collapse; }
+</style>
+</head>
+<body style="margin:0;padding:20px;background:#f5f1ec;">
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;">
+    <tr>
+      <td>
+
+        <!-- Card -->
+        <table width="100%" cellpadding="0" cellspacing="0"
+               style="background:#1b2d4f;border-radius:18px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.3);">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#1b2d4f,#2c4a7c);padding:36px 40px 28px;text-align:center;">
+              <div style="margin-bottom:12px;">
+                <svg width="44" height="44" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16 3L5 9.5V22.5L16 29L27 22.5V9.5L16 3Z" stroke="#c9a84c" stroke-width="1.5" fill="rgba(201,168,76,.12)"/>
+                  <circle cx="16" cy="16" r="3" fill="#c9a84c"/>
+                </svg>
+              </div>
+              <div style="font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:2.6rem;color:#c9a84c;line-height:1;margin-bottom:6px;">
+                WebScaner
+              </div>
+              <div style="font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:1.3rem;color:rgba(255,255,255,.6);">
+                You're signed in!
+              </div>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:36px 40px 28px;text-align:center;">
+
+              <div style="font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:2rem;color:#c9a84c;margin-bottom:16px;">
+                Welcome, {{ user.name }}!
+              </div>
+
+              <div style="font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:1.35rem;color:rgba(255,255,255,.75);line-height:1.7;margin-bottom:28px;">
+                You have successfully <strong style="color:#c9a84c;">{{ action_text }}</strong><br/>
+                to WebScaner on {{ timestamp }}.
+              </div>
+
+              <!-- CTA button -->
+              <div style="margin-bottom:28px;">
+                <a href="#" style="display:inline-block;padding:14px 36px;background:#c9a84c;color:#1b2d4f;font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:1.4rem;font-weight:bold;text-decoration:none;border-radius:12px;box-shadow:0 4px 18px rgba(201,168,76,.4);">
+                  Start Shopping
+                </a>
+              </div>
+
+              <div style="font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:1.1rem;color:rgba(255,255,255,.45);line-height:1.6;">
+                Scan Saya, Khaadi, Sapphire, Bata, Ndure and more<br/>
+                — all in one place, all at once.
+              </div>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:16px 40px 28px;text-align:center;border-top:1px solid rgba(255,255,255,.08);">
+              <div style="font-family:'Brush Script MT','Segoe Script','Comic Sans MS',cursive;font-size:1rem;color:rgba(255,255,255,.3);">
+                WebScaner &mdash; Pakistan's Fashion &amp; Footwear Aggregator
+              </div>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

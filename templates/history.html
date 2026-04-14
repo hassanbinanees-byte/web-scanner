@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan History — WebScaner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-authenticated="true">
+
+  <!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 3L5 9.5V22.5L16 29L27 22.5V9.5L16 3Z" stroke="#c9a84c" stroke-width="1.5" fill="rgba(201,168,76,.08)"/>
+            <path d="M16 3L16 29M5 9.5L27 22.5M27 9.5L5 22.5" stroke="#c9a84c" stroke-width="1" opacity="0.4"/>
+            <circle cx="16" cy="16" r="3" fill="#c9a84c" opacity="0.9"/>
+          </svg>
+        </div>
+        <a href="/" class="brand-name">WebScaner</a>
+      </div>
+      <nav class="header-nav">
+        <a href="/">Home</a>
+        <a href="/wishlist">Wishlist</a>
+        <a href="/alerts">Alerts</a>
+        <span class="user-greeting">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          {{ current_user.name }}
+        </span>
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">Sign out</a>
+        <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle dark/light mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="feature-main">
+    <div class="feature-hero">
+      <h1 class="feature-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Scan History
+      </h1>
+      <p class="feature-subtitle">Your recent scans — click to re-run any search</p>
+    </div>
+
+    {% if scans %}
+    <div class="history-list">
+      {% for scan in scans %}
+      <a href="/results?{{ scan | attr('sites') | default('[]') }}" class="history-card" id="scan-{{ scan.id }}">
+        <div class="history-meta">
+          <span class="history-date">{{ scan.timestamp.strftime('%d %b %Y, %I:%M %p') }}</span>
+          <span class="history-count">{{ scan.result_count }} results</span>
+        </div>
+        <div class="history-brands" id="brands-{{ scan.id }}"></div>
+        <div class="history-filters">
+          {% if scan.colour %}<span class="filter-chip-sm">{{ scan.colour }}</span>{% endif %}
+          {% if scan.fabric %}<span class="filter-chip-sm">{{ scan.fabric }}</span>{% endif %}
+          {% if scan.gender %}<span class="filter-chip-sm">{{ scan.gender }}</span>{% endif %}
+          {% if scan.shoe_type %}<span class="filter-chip-sm">{{ scan.shoe_type }}</span>{% endif %}
+          {% if scan.toy_search %}<span class="filter-chip-sm">{{ scan.toy_search }}</span>{% endif %}
+          {% if scan.min_price %}<span class="filter-chip-sm">From PKR {{ scan.min_price | int }}</span>{% endif %}
+          {% if scan.max_price %}<span class="filter-chip-sm">Up to PKR {{ scan.max_price | int }}</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="state-card" style="display:block;">
+      <div class="state-icon state-icon-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <h2 class="state-title">No scans yet</h2>
+      <p class="state-sub">Run your first scan from the homepage and it will appear here.</p>
+      <a href="/" class="btn-state">Start Scanning</a>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">WebScaner</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  // Theme toggle
+  (function(){const s=localStorage.getItem("theme");if(s==="dark")document.documentElement.setAttribute("data-theme","dark")})();
+  document.addEventListener("DOMContentLoaded",()=>{
+    const tb=document.getElementById("theme-toggle-btn");
+    if(tb)tb.addEventListener("click",()=>{
+      const d=document.documentElement.getAttribute("data-theme")==="dark";
+      if(d){document.documentElement.removeAttribute("data-theme");localStorage.setItem("theme","light")}
+      else{document.documentElement.setAttribute("data-theme","dark");localStorage.setItem("theme","dark")}
+    });
+
+    // Build re-run links with proper params
+    const SITE_META = {{ site_meta | tojson }};
+    {% for scan in scans %}
+    (function(){
+      const sites = JSON.parse('{{ scan.sites | safe }}');
+      const card = document.getElementById("scan-{{ scan.id }}");
+      const brandsDiv = document.getElementById("brands-{{ scan.id }}");
+      // Show brand pills
+      brandsDiv.innerHTML = sites.map(s => {
+        const name = (SITE_META[s] || {}).name || s;
+        return `<span class="history-brand-pill">${name}</span>`;
+      }).join("");
+      // Build re-run URL
+      const params = new URLSearchParams();
+      sites.forEach(s => params.append("sites", s));
+      {% if scan.colour %}params.set("colour","{{ scan.colour }}");{% endif %}
+      {% if scan.fabric %}params.set("fabric","{{ scan.fabric }}");{% endif %}
+      {% if scan.gender %}params.set("gender","{{ scan.gender }}");{% endif %}
+      {% if scan.shoe_size %}params.set("shoe_size","{{ scan.shoe_size }}");{% endif %}
+      {% if scan.shoe_type %}params.set("shoe_type","{{ scan.shoe_type }}");{% endif %}
+      {% if scan.toy_search %}params.set("toy_search","{{ scan.toy_search }}");{% endif %}
+      {% if scan.min_price %}params.set("min_price","{{ scan.min_price | int }}");{% endif %}
+      {% if scan.max_price %}params.set("max_price","{{ scan.max_price | int }}");{% endif %}
+      card.href = "/results?" + params.toString();
+    })();
+    {% endfor %}
+  });
+  </script>
+</body>
+</html>

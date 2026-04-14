@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wishlist — WebScaner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-authenticated="true">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 3L5 9.5V22.5L16 29L27 22.5V9.5L16 3Z" stroke="#c9a84c" stroke-width="1.5" fill="rgba(201,168,76,.08)"/>
+            <path d="M16 3L16 29M5 9.5L27 22.5M27 9.5L5 22.5" stroke="#c9a84c" stroke-width="1" opacity="0.4"/>
+            <circle cx="16" cy="16" r="3" fill="#c9a84c" opacity="0.9"/>
+          </svg>
+        </div>
+        <a href="/" class="brand-name">WebScaner</a>
+      </div>
+      <nav class="header-nav">
+        <a href="/">Home</a>
+        <a href="/history">History</a>
+        <a href="/alerts">Alerts</a>
+        <span class="user-greeting">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          {{ current_user.name }}
+        </span>
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">Sign out</a>
+        <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle dark/light mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="feature-main">
+    <div class="feature-hero">
+      <h1 class="feature-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        My Wishlist
+      </h1>
+      <p class="feature-subtitle">Products you've saved for later</p>
+    </div>
+
+    {% if items %}
+    <div class="wishlist-grid" id="wishlist-grid">
+      {% for item in items %}
+      <article class="wishlist-card" data-url="{{ item.product_url }}">
+        <div class="wishlist-img-wrap">
+          {% if item.image_url %}
+          <img src="{{ item.image_url }}" alt="{{ item.product_name }}" loading="lazy" />
+          {% else %}
+          <div class="wishlist-img-placeholder">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-light)" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          {% endif %}
+          <span class="wishlist-badge">{{ site_meta.get(item.website_source, {}).get('name', item.website_source) }}</span>
+        </div>
+        <div class="wishlist-info">
+          <h3 class="wishlist-name">{{ item.product_name }}</h3>
+          {% if item.price %}
+          <div class="wishlist-price"><span class="price-currency">PKR</span> {{ '{:,.0f}'.format(item.price) }}</div>
+          {% else %}
+          <div class="wishlist-price no-price">Price unavailable</div>
+          {% endif %}
+          <span class="wishlist-date">Saved {{ item.added_at.strftime('%d %b %Y') }}</span>
+        </div>
+        <div class="wishlist-actions">
+          <a href="{{ item.product_url }}" target="_blank" rel="noopener" class="btn-view">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Visit Store
+          </a>
+          <button class="btn-wishlist-remove" data-url="{{ item.product_url }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Remove
+          </button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="state-card" style="display:block;">
+      <div class="state-icon state-icon-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </div>
+      <h2 class="state-title">Wishlist is empty</h2>
+      <p class="state-sub">Heart products on the results page to save them here.</p>
+      <a href="/" class="btn-state">Start Scanning</a>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-name">WebScaner</span></div>
+    </div>
+  </footer>
+
+  <script>
+  (function(){const s=localStorage.getItem("theme");if(s==="dark")document.documentElement.setAttribute("data-theme","dark")})();
+  document.addEventListener("DOMContentLoaded",()=>{
+    const tb=document.getElementById("theme-toggle-btn");
+    if(tb)tb.addEventListener("click",()=>{
+      const d=document.documentElement.getAttribute("data-theme")==="dark";
+      if(d){document.documentElement.removeAttribute("data-theme");localStorage.setItem("theme","light")}
+      else{document.documentElement.setAttribute("data-theme","dark");localStorage.setItem("theme","dark")}
+    });
+
+    // Remove buttons
+    document.querySelectorAll(".btn-wishlist-remove").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const url = btn.dataset.url;
+        await fetch("/wishlist/remove", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({product_url: url})
+        });
+        const card = btn.closest(".wishlist-card");
+        card.style.transform = "scale(0.9)";
+        card.style.opacity = "0";
+        setTimeout(() => card.remove(), 300);
+        // Check if grid is now empty
+        setTimeout(() => {
+          if (!document.querySelectorAll(".wishlist-card").length) location.reload();
+        }, 350);
+      });
+    });
+  });
+  </script>
+</body>
+</html>
